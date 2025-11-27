@@ -99,3 +99,11 @@ class BasePage:
     def set_text(self, locator, text, seconds=3):
         element = self.find_element(locator, seconds)
         return element.send_keys(text)
+
+
+    @allure.step('Подождать пока элемент не станет невидимым')
+    def wait_for_element_hide(self, locator):
+        WebDriverWait(self.driver, timeout=10).until(EC.invisibility_of_element_located(locator))
+        return self.driver.find_element(*locator)
+    
+    

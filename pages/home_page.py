@@ -5,6 +5,8 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 from locators.home_page import HomePageLocators
 from .base_page import BasePage
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.action_chains import ActionChains
 
 
 class HomePage(BasePage):
@@ -34,22 +36,48 @@ class HomePage(BasePage):
     def get_price_ingredients_future_order(self):
         return int(self.get_text(HomePageLocators.ORDER_BASKET_TOTAL_COUNT))
 
-    @allure.step("сделать заказ на главной странице")
+    @allure.step("Cделать заказ на главной странице")
     def make_order(self):
         self.open_home_page()
+        self.main_page_loading_wait()
         source_element = self.find_element(HomePageLocators.INGREDIENT)
         destination_element = self.find_element(HomePageLocators.ORDER_BASKET)
         self.move_an_element(source_element, destination_element)
-        time.sleep(2)
+
+        self.main_page_loading_wait()
+
         self.click_to_element(HomePageLocators.ORDER_MAKE_BUTTON)
-        time.sleep(2)
+
+        self.main_page_loading_wait()
+
         self.wait_element_to_be_clickable(HomePageLocators.ORDER_NUMBER_DONE)
 
-    @allure.step("Получить номер заказа")
-    def get_order_number(self):
-        self.wait_element_to_be_clickable(HomePageLocators.ORDER_NUMBER_DONE)
-        WebDriverWait(self.driver, 10).until(
-            lambda driver: driver.find_element(*HomePageLocators.ORDER_NUMBER_DONE).text
-            != str("9999")
-        )
-        return self.get_text(HomePageLocators.ORDER_NUMBER_DONE)
+
+
+    @allure.step('Дождаться загрузки страницы')
+    def main_page_loading_wait(self):
+        self.wait_for_element_hide(HomePageLocators.OVERLAY)
+
+    @allure.step("Возврат элемента ингредиента")
+    def get_ingredient_element(self):
+        return WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located((HomePageLocators.INGREDIENT)))
+
+
+    @allure.step("Возвращат элемента корзины заказа")
+    def get_order_basket_element(self):
+        return WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located(HomePageLocators.ORDER_BASKET))
+
+
+    @allure.step("Выполнить drag‑and‑drop элемента source на target")
+    def drag_and_drop(self, source, target):
+        ActionChains(self.driver)\
+            .drag_and_drop(source, target)\
+            .perform()
+
+
+    @allure.step("Проверить, что ингредиент появился в корзине")
+    def is_ingredient_in_basket(self):
+        WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located((HomePageLocators.INGREDIENT_IN_BASKET)))
+        return True
+        
+    

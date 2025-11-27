@@ -1,5 +1,5 @@
 import allure
-
+import time
 from data.common import URLS
 from locators.home_page import HomePageLocators
 from pages.home_page import HomePage
@@ -12,7 +12,7 @@ class TestHomePage:
         home_page = HomePage(driver)
         home_page.open_home_page()
         home_page.click_constructor_button()
-        assert URLS.HOME_URl == home_page.get_current_url()
+        assert URLS.HOME_URL == home_page.get_current_url()
 
     @allure.title("Переход по клику на раздел «Лента заказов»")
     def test_click_on_the_order_feed_section(self, driver):
@@ -38,10 +38,15 @@ class TestHomePage:
     @allure.title("Количество ингредиентов на счётчике увеличивается, после добавления ингредиента в заказ")
     def test__number_of_ingredients_on_counter_increases_after_adding_an_ingredient_to_order(self, driver):
         home_page = HomePage(driver)
+        
         home_page.open_home_page()
         initial_value = home_page.get_price_ingredients_future_order()
-        source_element = home_page.find_element(HomePageLocators.INGREDIENT)
-        destination_element = home_page.find_element(HomePageLocators.ORDER_BASKET)
-        home_page.move_an_element(source_element, destination_element)
+
+        source_element = home_page.get_ingredient_element()
+        destination_element = home_page.get_order_basket_element()
+        home_page.drag_and_drop(source_element, destination_element)
+
+        home_page.main_page_loading_wait()
+
         finish_value = home_page.get_price_ingredients_future_order()
         assert initial_value < finish_value

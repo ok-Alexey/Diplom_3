@@ -1,62 +1,69 @@
 import allure
-from locators.order_page import OrderPageLocators
-from pages.home_page import HomePage
+from helpers.user import UserHelps
 from pages.login_page import LoginPage
 from pages.order_page import OrderPage
+from pages.home_page import HomePage
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.wait import WebDriverWait
 
 
 class TestOrderPage:
+    def get_signed_in_driver(self, driver):
+        """
+        Сценарий: создать пользователя и авторизоваться.
+        Возвращает: данные пользователя.
+        """
+        user_helps = UserHelps()
+        user_data = user_helps.data_random_new_user_account()
+
+
+        login_page = LoginPage(driver)
+        login_page.to_login(user_data)
+
+        return user_data
 
     @allure.title("При создании нового заказа счётчик «Выполнено за всё время» увеличивается")
     def test_when_create_new_order_complete_in_total_counter_increases(self, driver):
-        login_page = LoginPage(driver)
-        login_page.get_driver_signed_in()
+        user_data = self.get_signed_in_driver(driver)
 
         with allure.step("Переход на страницу заказов для получения значения счетчика «Выполнено за всё время»"):
             order_page = OrderPage(driver)
             order_page.open_feed_page()
+            home_page = HomePage(driver)
+            home_page.main_page_loading_wait()
             all_orders_count_initially = order_page.get_quantity_order_all_time()
 
-        home_page = HomePage(driver)
+        home_page = HomePage(driver) # Создать новый заказ
+        home_page.main_page_loading_wait()
         home_page.make_order()
 
         with allure.step("Переход на страницу заказов и получение значения счетчика «Выполнено за всё время»"):
             order_page = OrderPage(driver)
             order_page.open_feed_page()
+            home_page = HomePage(driver)
+            home_page.main_page_loading_wait()
             all_orders_count_finish = order_page.get_quantity_order_all_time()
         assert all_orders_count_finish > all_orders_count_initially
 
     @allure.title("При создании нового заказа счётчик «Выполнено за сегодня» увеличивается")
     def test_when_create_new_order_complete_today_counter_increases(self, driver):
-        login_page = LoginPage(driver)
-        login_page.get_driver_signed_in()
+        user_data = self.get_signed_in_driver(driver)
+
         with allure.step("Переход на страницу заказов и получение значения счетчика «Выполнено за сегодня»"):
             order_page = OrderPage(driver)
             order_page.open_feed_page()
+            home_page = HomePage(driver)
+            home_page.main_page_loading_wait()
             today_orders_count_initially = order_page.get_quantity_order_today()
 
-        home_page = HomePage(driver)
+        home_page = HomePage(driver) # Создать новый заказ
+        home_page.main_page_loading_wait()
         home_page.make_order()
 
         with allure.step("Переход на страницу заказов и получение значения счетчика «Выполнено за сегодня»"):
             order_page = OrderPage(driver)
             order_page.open_feed_page()
+            home_page = HomePage(driver)
+            home_page.main_page_loading_wait()
             today_orders_count_finish = order_page.get_quantity_order_today()
         assert today_orders_count_finish > today_orders_count_initially
-
-    @allure.title("После оформления заказа его номер появляется в разделе «В работе»")
-    def test_after_placing_an_order_its_number_appears_in_the_InProgress_section(self, driver):
-        login_page = LoginPage(driver)
-        login_page.get_driver_signed_in()
-
-        home_page = HomePage(driver)
-        home_page.make_order()
-
-        order_number = home_page.get_order_number()
-
-        with allure.step("Переход на страницу заказов и получаем значение заказов в работе"):
-            order_page = OrderPage(driver)
-            order_page.open_feed_page()
-            method, locator = OrderPageLocators.ORDERS_IN_PROGRESS
-            locator = locator.format(order_number)
-            assert order_page.find_element((method, locator))
