@@ -4,6 +4,7 @@ import allure
 from data.common import URLS
 from locators.home_page import HomePageLocators
 from locators.login_page import LoginPageLocators
+from helpers.user import UserHelps
 from pages.base_page import BasePage
 
 class LoginPage(BasePage):
@@ -35,3 +36,13 @@ class LoginPage(BasePage):
         self.click_to_element(LoginPageLocators.ENTER_BUTTON)
         
 
+    @allure.step("Создать нового пользователя")
+    def create_new_user(self):
+        user_api = UserHelps()
+        return user_api.data_random_new_user_account()
+
+    
+    @allure.step("Авторизация нового пользователя")
+    def get_driver_signed_in(self):
+        data = self.create_new_user()
+        self.to_login(data)

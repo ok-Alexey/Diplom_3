@@ -12,3 +12,7 @@ class HomePageLocators:
     ORDER_MAKE_BUTTON = (By.XPATH, "//button[text()='Оформить заказ']")
     ORDER_NUMBER_DONE = (By.XPATH, "//h2[contains(@class, 'Modal_modal__title_shadow')]")
     OVERLAY = By.XPATH, ".//div[contains(@class, 'Modal_modal_overlay__x2ZCr')]/parent::div"
+
+
+    
+

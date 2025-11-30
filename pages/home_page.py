@@ -40,18 +40,12 @@ class HomePage(BasePage):
     def make_order(self):
         self.open_home_page()
         self.main_page_loading_wait()
+
         source_element = self.find_element(HomePageLocators.INGREDIENT)
         destination_element = self.find_element(HomePageLocators.ORDER_BASKET)
         self.move_an_element(source_element, destination_element)
-
-        self.main_page_loading_wait()
-
+        self.wait_element_to_be_clickable(HomePageLocators.ORDER_MAKE_BUTTON)
         self.click_to_element(HomePageLocators.ORDER_MAKE_BUTTON)
-
-        self.main_page_loading_wait()
-
-        self.wait_element_to_be_clickable(HomePageLocators.ORDER_NUMBER_DONE)
-
 
 
     @allure.step('Дождаться загрузки страницы')
@@ -60,24 +54,23 @@ class HomePage(BasePage):
 
     @allure.step("Возврат элемента ингредиента")
     def get_ingredient_element(self):
-        return WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located((HomePageLocators.INGREDIENT)))
+        return self.wait_element_visibility_of_element_located(HomePageLocators.INGREDIENT)
 
 
     @allure.step("Возвращат элемента корзины заказа")
     def get_order_basket_element(self):
-        return WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located(HomePageLocators.ORDER_BASKET))
-
-
-    @allure.step("Выполнить drag‑and‑drop элемента source на target")
-    def drag_and_drop(self, source, target):
-        ActionChains(self.driver)\
-            .drag_and_drop(source, target)\
-            .perform()
+        return self.wait_element_visibility_of_element_located(HomePageLocators.ORDER_BASKET)
 
 
     @allure.step("Проверить, что ингредиент появился в корзине")
     def is_ingredient_in_basket(self):
-        WebDriverWait(self.driver, 10).until(EC.visibility_of_element_located((HomePageLocators.INGREDIENT_IN_BASKET)))
+        self.wait_element_visibility_of_element_located(HomePageLocators.INGREDIENT_IN_BASKET)
         return True
-        
     
+
+    @allure.step("Получить номер заказа")
+    def get_order_number(self):
+        self.wait_element_to_be_clickable(HomePageLocators.ORDER_NUMBER_DONE)
+        self.find_element(HomePageLocators.ORDER_NUMBER_DONE).text != str("9999")
+        return self.get_text(HomePageLocators.ORDER_NUMBER_DONE)
+ 

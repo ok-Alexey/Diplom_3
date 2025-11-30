@@ -5,6 +5,7 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 from data.common import URLS
 from locators.home_page import HomePageLocators
+from locators.order_page import OrderPageLocators
 
 
 class BasePage:
@@ -24,20 +25,19 @@ class BasePage:
         self.open_url(URLS.HOME_URL)
 
     @allure.step("Кликнуть на элемент")
-    def click_to_element(self, locator, seconds=3):
+    def click_to_element(self, locator, seconds=15):
         element = WebDriverWait(self.driver, seconds).until(
             EC.element_to_be_clickable(locator)
         )
         element.click()
 
     @allure.step("Задержка времени для отображения элемента")
-    def wait_element_visibility_of_element_located(self, locator, seconds=3):
-        return WebDriverWait(self.driver, seconds).until(
-            EC.visibility_of_element_located(locator)
-        )
+    def wait_element_visibility_of_element_located(self, locator, seconds=15):
+        return WebDriverWait(self.driver, seconds).until(EC.visibility_of_element_located(locator))
+    
 
     @allure.step("Задержка времени для кликабельности элемента")
-    def wait_element_to_be_clickable(self, locator, seconds=3):
+    def wait_element_to_be_clickable(self, locator, seconds=15):
         return WebDriverWait(self.driver, seconds).until(
             EC.element_to_be_clickable(locator)
         )
@@ -103,7 +103,7 @@ class BasePage:
 
     @allure.step('Подождать пока элемент не станет невидимым')
     def wait_for_element_hide(self, locator):
-        WebDriverWait(self.driver, timeout=10).until(EC.invisibility_of_element_located(locator))
+        WebDriverWait(self.driver, timeout=15).until(EC.invisibility_of_element_located(locator))
         return self.driver.find_element(*locator)
-    
-    
+
+

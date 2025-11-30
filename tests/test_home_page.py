@@ -44,9 +44,11 @@ class TestHomePage:
 
         source_element = home_page.get_ingredient_element()
         destination_element = home_page.get_order_basket_element()
-        home_page.drag_and_drop(source_element, destination_element)
+        home_page.move_an_element(source_element, destination_element)
 
         home_page.main_page_loading_wait()
 
         finish_value = home_page.get_price_ingredients_future_order()
         assert initial_value < finish_value
+
+    

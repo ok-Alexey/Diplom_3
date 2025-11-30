@@ -5,6 +5,9 @@
 # Created by https://www.toptal.com/developers/gitignore/api/windows,visualstudiocode
 # Edit at https://www.toptal.com/developers/gitignore?templates=windows,visualstudiocode
 
+__pycache__
+tests/__pycache__
+
 ### VisualStudioCode ###
 .vscode/*
 !.vscode/settings.json

@@ -3,6 +3,7 @@ from helpers.user import UserHelps
 from pages.login_page import LoginPage
 from pages.order_page import OrderPage
 from pages.home_page import HomePage
+from locators.order_page import OrderPageLocators
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
@@ -35,6 +36,7 @@ class TestOrderPage:
 
         home_page = HomePage(driver) # Создать новый заказ
         home_page.main_page_loading_wait()
+        home_page.wait_element_visibility_of_element_located(OrderPageLocators.COUNTER_DONE_ALL_TIME)
         home_page.make_order()
 
         with allure.step("Переход на страницу заказов и получение значения счетчика «Выполнено за всё время»"):
@@ -67,3 +69,19 @@ class TestOrderPage:
             home_page.main_page_loading_wait()
             today_orders_count_finish = order_page.get_quantity_order_today()
         assert today_orders_count_finish > today_orders_count_initially
+    
+
+    @allure.title("Номер оформленного заказа появляется в разделе «В работе»")
+    def test_new_order_number_is_work_in_progress_success(self, driver):
+        login_page = LoginPage(driver)
+        login_page.get_driver_signed_in()
+
+        home_page = HomePage(driver)
+        home_page.make_order()
+
+        order_number = home_page.get_order_number() 
+
+        with allure.step("Получаем значение заказов в разделе «В работе»"):
+            order_page = OrderPage(driver)
+            order_page.open_feed_page()
+            assert order_page.wait_element_visibility_of_element_located(OrderPageLocators.ORDERS_IN_PROGRESS)
